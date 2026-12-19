@@ -3,6 +3,7 @@ import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, type Prisma } from '../src/generated/prisma/client';
+import { productImages } from './product-images';
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 
@@ -378,7 +379,8 @@ async function main() {
   const created = [];
   for (const [i, p] of products.entries()) {
     const pool = imagePools[p.category];
-    const images = [0, 1, 2].map((k) => img(pool[(i + k) % pool.length]));
+    const picked = productImages[p.name];
+    const images = picked?.length ? picked.map(img) : [0, 1, 2].map((k) => img(pool[(i + k) % pool.length]));
     const slug = p.name.toLowerCase().replace(/["]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     const sku = `TZ-${p.category.slice(0, 3).toUpperCase()}-${String(1000 + i)}`;
     const product = await prisma.product.create({
